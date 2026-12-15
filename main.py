@@ -4,16 +4,12 @@ from __future__ import annotations
 import copy
 import os
 import queue
+import subprocess
 import sys
 import time
 import tkinter as tk
 import traceback
 from tkinter import messagebox
-
-import winsound
-import win32api
-import win32event
-import winerror
 
 import autostart
 import config
@@ -30,12 +26,45 @@ def _is_active(now: float, cfg: dict) -> bool:
 
 
 def _acquire_mutex():
+    if sys.platform == "win32":
+        try:
+            import win32api
+            import win32event
+            import winerror
+
+            handle = win32event.CreateMutex(None, False, MUTEX_NAME)
+            already = win32api.GetLastError() == winerror.ERROR_ALREADY_EXISTS
+            return handle, already
+        except Exception:
+            return None, False
+    # macOS/Linux: hold an exclusive lock on a file for the process lifetime.
     try:
-        handle = win32event.CreateMutex(None, False, MUTEX_NAME)
-        already = win32api.GetLastError() == winerror.ERROR_ALREADY_EXISTS
-        return handle, already
-    except Exception:
+        path = config.config_dir() / "app.lock"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        handle = open(path, "a+")
+        try:
+            import fcntl
+
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            handle.close()
+            return None, True
+        return handle, False
+    except OSError:
         return None, False
+
+
+def _play_sound() -> None:
+    if sys.platform == "win32":
+        import winsound
+
+        winsound.PlaySound("SystemAsterisk", winsound.SND_ALIAS | winsound.SND_ASYNC)
+    elif sys.platform == "darwin":
+        subprocess.Popen(
+            ["afplay", "/System/Library/Sounds/Glass.aiff"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
 
 
 class App:
@@ -43,7 +72,8 @@ class App:
         self.root = root
         self.mutex = mutex
         self.cfg = config.load_config()
-        self.icon_path = ui.resource_path(os.path.join("assets", "app.ico"))
+        icon_file = "tray.png" if sys.platform == "darwin" else "app.ico"
+        self.icon_path = ui.resource_path(os.path.join("assets", icon_file))
         self.commands: "queue.Queue[str]" = queue.Queue()
         self.popup = None
         self.settings_dialog = None
@@ -119,7 +149,7 @@ class App:
     def _show_reminder(self, key: str) -> None:
         if self.cfg["sound"]:
             try:
-                winsound.PlaySound("SystemAsterisk", winsound.SND_ALIAS | winsound.SND_ASYNC)
+                _play_sound()
             except Exception:
                 pass
         try:
@@ -222,7 +252,8 @@ def main() -> None:
     if already_running:
         root = tk.Tk()
         root.withdraw()
-        messagebox.showinfo("健康提醒", "程序已在运行，可在屏幕右下角托盘中找到它。")
+        hint = "屏幕右上角的菜单栏" if sys.platform == "darwin" else "屏幕右下角的托盘"
+        messagebox.showinfo("健康提醒", f"程序已在运行，可在{hint}中找到它。")
         root.destroy()
         return
 
@@ -230,7 +261,13 @@ def main() -> None:
     root = tk.Tk()
     if minimized:
         root.withdraw()
-    App(root, mutex)
+    app = App(root, mutex)
+    if sys.platform == "darwin":
+        try:
+            root.createcommand("tk::mac::ReopenApplication", app.window.show)
+            root.createcommand("tk::mac::Quit", app.quit)
+        except tk.TclError:
+            pass
     root.mainloop()
 
 

@@ -1,0 +1,87 @@
+name: Build
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt pyinstaller
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+      - name: Build WaterApp.exe
+        run: powershell -ExecutionPolicy Bypass -File build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WaterApp-Windows
+          path: dist/WaterApp.exe
+
+  build-macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Python with Tk and dependencies
+        run: |
+          set -euo pipefail
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          if ! brew list --versions python@3.12 >/dev/null 2>&1; then
+            brew install python@3.12
+          fi
+          if ! brew list --versions python-tk@3.12 >/dev/null 2>&1; then
+            brew install python-tk@3.12
+          fi
+          PY="$(brew --prefix python@3.12)/bin/python3.12"
+          "$PY" -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -r requirements.txt pyinstaller
+          .venv/bin/python -c "import tkinter, AppKit; print('Tk', tkinter.TkVersion)"
+      - name: Run tests
+        run: .venv/bin/python -m unittest discover -s tests -v
+      - name: Build WaterApp.app
+        env:
+          PYTHON: ${{ github.workspace }}/.venv/bin/python
+        run: bash build_mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WaterApp-macOS-${{ matrix.arch }}
+          path: dist/WaterApp-macOS-${{ matrix.arch }}.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-windows, build-macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+      - name: Upload assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l release-files
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --title "WaterApp $GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" release-files/* --clobber

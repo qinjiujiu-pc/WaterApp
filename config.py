@@ -1,9 +1,10 @@
-"""JSON configuration stored under %APPDATA%\\WaterApp."""
+"""JSON configuration: %APPDATA%\\WaterApp on Windows, Application Support on macOS."""
 from __future__ import annotations
 
 import copy
 import json
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +14,11 @@ APP_NAME = "WaterApp"
 
 
 def config_dir() -> Path:
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / APP_NAME
+    if sys.platform != "win32":
+        base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
+        return Path(base) / APP_NAME
     base = os.environ.get("APPDATA") or str(Path.home())
     return Path(base) / APP_NAME
 

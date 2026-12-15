@@ -1,6 +1,7 @@
 """Offline self-checks for WaterApp logic. Run: python -m unittest discover tests"""
 import copy
 import os
+import plistlib
 import sys
 import tempfile
 import unittest
@@ -204,6 +205,18 @@ class AutostartTest(unittest.TestCase):
     def test_startup_command_has_minimized_flag(self):
         cmd = autostart.startup_command()
         self.assertTrue(cmd.endswith("--minimized"))
+
+    def test_launch_agent_plist(self):
+        args = ["/Applications/WaterApp.app/Contents/MacOS/WaterApp", "--minimized"]
+        data = plistlib.loads(autostart.launch_agent_plist(args))
+        self.assertEqual(data["Label"], autostart.LAUNCH_LABEL)
+        self.assertEqual(data["ProgramArguments"], args)
+        self.assertTrue(data["RunAtLoad"])
+        self.assertEqual(data["LimitLoadToSessionType"], "Aqua")
+
+    def test_launch_agent_path(self):
+        path = autostart.launch_agent_path()
+        self.assertEqual(path.parts[-3:], ("Library", "LaunchAgents", f"{autostart.LAUNCH_LABEL}.plist"))
 
 
 if __name__ == "__main__":

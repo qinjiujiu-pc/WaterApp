@@ -8,7 +8,6 @@ import os
 import sys
 import time
 import tkinter as tk
-from ctypes import wintypes
 from tkinter import messagebox
 from typing import Optional
 
@@ -26,7 +25,7 @@ SOFT = "#F1F4F9"
 ACCENT = "#4F7CFF"
 DANGER = "#E5484D"
 TRACK = "#E8ECF4"
-FONT = "Microsoft YaHei UI"
+FONT = "PingFang SC" if sys.platform == "darwin" else "Microsoft YaHei UI"
 
 FEATURE_STYLE = {
     "eye": {"accent": "#6366F1", "soft": "#EEF1FF", "title": "护眼提醒", "icon": "eye"},
@@ -38,6 +37,8 @@ S = 1.0
 
 
 def enable_dpi_awareness() -> None:
+    if sys.platform != "win32":
+        return
     try:
         ctypes.windll.shcore.SetProcessDpiAwareness(1)
     except Exception:
@@ -49,6 +50,9 @@ def enable_dpi_awareness() -> None:
 
 def init_scale() -> None:
     global S
+    if sys.platform != "win32":
+        S = 1.0
+        return
     dpi = 96
     try:
         dpi = int(ctypes.windll.user32.GetDpiForSystem())
@@ -68,14 +72,18 @@ def resource_path(rel: str) -> str:
     return os.path.join(os.path.dirname(os.path.abspath(__file__)), rel)
 
 
-def work_area() -> tuple[int, int, int, int]:
+def work_area(screen_w: int = 1920, screen_h: int = 1080) -> tuple[int, int, int, int]:
+    if sys.platform != "win32":
+        return 0, 0, screen_w, screen_h
+    from ctypes import wintypes
+
     rect = wintypes.RECT()
     try:
         if ctypes.windll.user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(rect), 0):
             return rect.left, rect.top, rect.right, rect.bottom
     except Exception:
         pass
-    return 0, 0, 1920, 1080
+    return 0, 0, screen_w, screen_h
 
 
 def fmt_mmss(seconds: float) -> str:
@@ -287,10 +295,11 @@ class MainWindow:
         root.configure(bg=BG)
         root.geometry(f"{W}x{H}+{x}+{y}")
         root.resizable(False, False)
-        try:
-            root.iconbitmap(resource_path(os.path.join("assets", "app.ico")))
-        except Exception:
-            pass
+        if sys.platform != "darwin":
+            try:
+                root.iconbitmap(resource_path(os.path.join("assets", "app.ico")))
+            except Exception:
+                pass
         root.protocol("WM_DELETE_WINDOW", self.hide)
 
         c = tk.Canvas(root, width=W, height=H, bg=BG, highlightthickness=0)
@@ -511,9 +520,10 @@ class ReminderPopup(tk.Toplevel):
             fill=style["accent"] if key == "eye" else MUTED, font=(FONT, -px(11)),
         )
 
-        _left, top, right_edge, _bottom = work_area()
+        _left, top, right_edge, _bottom = work_area(self.winfo_screenwidth(), self.winfo_screenheight())
         geo_x = right_edge - W - px(16)
-        geo_y = top + px(16)
+        # On macOS leave room for the menu bar.
+        geo_y = top + (48 if sys.platform == "darwin" else px(16))
         self.geometry(f"{W + 2}x{H + 2}+{geo_x}+{geo_y}")
         self._start = time.monotonic()
         self.deiconify()

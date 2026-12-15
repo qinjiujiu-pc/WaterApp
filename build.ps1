@@ -6,7 +6,10 @@ python assets\make_icon.py
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 python -m PyInstaller --noconfirm --clean --onefile --windowed --name WaterApp `
-    --icon assets\app.ico --add-data "assets\app.ico;assets" main.py > build.log 2>&1
+    --icon assets\app.ico --add-data "assets\app.ico;assets" `
+    --hidden-import winsound `
+    --exclude-module tray_mac --exclude-module AppKit --exclude-module Foundation --exclude-module objc `
+    main.py > build.log 2>&1
 $code = $LASTEXITCODE
 if ($code -ne 0) {
     Get-Content build.log -Tail 40
