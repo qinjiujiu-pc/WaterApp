@@ -43,24 +43,38 @@ jobs:
       - name: Install Python with Tk and dependencies
         run: |
           set -euo pipefail
-          export HOMEBREW_NO_AUTO_UPDATE=1
-          if ! brew list --versions python@3.12 >/dev/null 2>&1; then
-            brew install python@3.12
-          fi
-          if ! brew list --versions python-tk@3.12 >/dev/null 2>&1; then
-            brew install python-tk@3.12
-          fi
-          PY="$(brew --prefix python@3.12)/bin/python3.12"
+          # python.org's universal2 build bundles Tk 8.6 and targets older macOS,
+          # unlike Homebrew bottles that require the runner's macOS version.
+          curl -fsSL -o "$RUNNER_TEMP/python.pkg" \
+            https://www.python.org/ftp/python/3.12.10/python-3.12.10-macos11.pkg
+          sudo installer -pkg "$RUNNER_TEMP/python.pkg" -target /
+          PY="/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12"
           "$PY" -m venv .venv
           .venv/bin/python -m pip install --upgrade pip
           .venv/bin/python -m pip install -r requirements.txt pyinstaller
           .venv/bin/python -c "import tkinter, AppKit; print('Tk', tkinter.TkVersion)"
       - name: Run tests
         run: .venv/bin/python -m unittest discover -s tests -v
+      - name: macOS GUI smoke test (Tk + menu bar item)
+        run: .venv/bin/python tests/mac_smoke.py
       - name: Build WaterApp.app
         env:
           PYTHON: ${{ github.workspace }}/.venv/bin/python
         run: bash build_mac.sh
+      - name: Launch packaged app smoke test
+        run: |
+          set -euo pipefail
+          ./dist/WaterApp.app/Contents/MacOS/WaterApp --minimized &
+          APP_PID=$!
+          sleep 8
+          if ! kill -0 "$APP_PID" 2>/dev/null; then
+            echo "WaterApp exited during smoke launch"
+            wait "$APP_PID" || true
+            exit 1
+          fi
+          kill "$APP_PID" || true
+          wait "$APP_PID" || true
+          echo "WaterApp.app launched and stayed alive"
       - uses: actions/upload-artifact@v4
         with:
           name: WaterApp-macOS-${{ matrix.arch }}
