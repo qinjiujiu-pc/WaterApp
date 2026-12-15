@@ -28,11 +28,15 @@ A lightweight Windows desktop health reminder app for eye rest, hydration and st
 - **开机自启**：默认开启，写入当前用户注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`（值名 `WaterApp`），无需管理员权限；开机启动时带 `--minimized` 只显示托盘。在设置中关闭会删除该注册表项。
 - **其他**：单实例（重复启动会提示程序已在运行）；提示音开关（Windows 系统提示音）；设置自动保存到 `%APPDATA%\WaterApp\config.json`。
 
-### 获取与运行
+### 获取方式
 
 系统要求：Windows 10 / 11（64 位）。
 
-**方式一：直接运行源码**（需要 Python 3.10 及以上）
+**方式一：直接下载已打包的 exe（推荐）**
+
+打开 [Releases](https://github.com/qinjiujiu-pc/WaterApp/releases/latest) 页面下载 `WaterApp.exe`（即本地打包产物 `dist\WaterApp.exe`），双击即可运行；也可以直接点击[下载 WaterApp.exe](https://github.com/qinjiujiu-pc/WaterApp/releases/latest/download/WaterApp.exe)。
+
+**方式二：直接运行源码**（需要 Python 3.10 及以上）
 
 ```powershell
 git clone https://github.com/qinjiujiu-pc/WaterApp.git
@@ -43,14 +47,14 @@ python main.py
 
 需要静默启动到托盘时使用 `python main.py --minimized`。
 
-**方式二：自行打包成 exe**
+**方式三：自行打包成 exe**
 
 ```powershell
 pip install -r requirements.txt pyinstaller
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-打包产物为 `dist\WaterApp.exe`，双击即可运行。源码仓库不提交 `dist\` 下的可执行文件（已在 `.gitignore` 中忽略）。
+打包产物为 `dist\WaterApp.exe`，双击即可运行。已打包版本见方式一；源码仓库不提交 `dist\` 下的可执行文件（已在 `.gitignore` 中忽略）。
 
 > 首次运行 exe 时，程序会按默认设置开启开机自启，并把自启命令指向当前 exe；从源码运行且开启自启时，注册表项指向 `pythonw.exe main.py --minimized`，之后运行 exe 会自动改指向 exe。
 > exe 未签名，Windows SmartScreen 可能提示"Windows 已保护你的电脑"，点「更多信息 → 仍要运行」即可。
@@ -148,7 +152,11 @@ powershell -ExecutionPolicy Bypass -File build.ps1   # 打包 dist\WaterApp.exe
 
 Requirements: Windows 10 / 11 (64-bit).
 
-**Option 1: run from source** (Python 3.10+)
+**Option 1: download the prebuilt exe (recommended)**
+
+Go to the [Releases](https://github.com/qinjiujiu-pc/WaterApp/releases/latest) page and download `WaterApp.exe` (the same file as the `dist\WaterApp.exe` build output), then double-click it to run. Direct link: [download WaterApp.exe](https://github.com/qinjiujiu-pc/WaterApp/releases/latest/download/WaterApp.exe).
+
+**Option 2: run from source** (Python 3.10+)
 
 ```powershell
 git clone https://github.com/qinjiujiu-pc/WaterApp.git
@@ -159,14 +167,14 @@ python main.py
 
 Add `--minimized` to start straight into the tray: `python main.py --minimized`.
 
-**Option 2: build your own exe**
+**Option 3: build your own exe**
 
 ```powershell
 pip install -r requirements.txt pyinstaller
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-The result is `dist\WaterApp.exe`; double-click it to run. Build output under `dist\` is not committed to the repository (it is ignored by `.gitignore`).
+The result is `dist\WaterApp.exe`; double-click it to run. A prebuilt copy is available via Option 1. Build output under `dist\` is not committed to the repository (it is ignored by `.gitignore`).
 
 > On first launch the exe enables auto-start (default) and points the Run entry at the current exe. When running from source with auto-start enabled, the entry points to `pythonw.exe main.py --minimized`; launching the exe later updates it to the exe.
 > The exe is unsigned, so Windows SmartScreen may warn you. Choose "More info" → "Run anyway".
