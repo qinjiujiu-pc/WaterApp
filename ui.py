@@ -295,6 +295,8 @@ class MainWindow:
         root.configure(bg=BG)
         root.geometry(f"{W}x{H}+{x}+{y}")
         root.resizable(False, False)
+        if controller.cfg.get("topmost"):
+            root.attributes("-topmost", True)
         if sys.platform != "darwin":
             try:
                 root.iconbitmap(resource_path(os.path.join("assets", "app.ico")))
@@ -385,7 +387,11 @@ class MainWindow:
         self.root.deiconify()
         self.root.lift()
         self.root.attributes("-topmost", True)
-        self.root.after(150, self._drop_topmost)
+        if not self.controller.cfg.get("topmost"):
+            self.root.after(150, self._drop_topmost)
+
+    def set_topmost(self, on: bool) -> None:
+        self.root.attributes("-topmost", bool(on))
 
     def _drop_topmost(self) -> None:
         try:
@@ -591,7 +597,7 @@ class SettingsDialog(tk.Toplevel):
         except tk.TclError:
             pass
 
-        W, H = px(460), px(596)
+        W, H = px(460), px(630)
         master.update_idletasks()
         if master.state() == "normal":
             x = master.winfo_rootx() + (master.winfo_width() - W) // 2
@@ -672,7 +678,7 @@ class SettingsDialog(tk.Toplevel):
         self.en_lunch_end = self._entry(times, cfg["work"]["lunch_end"])
 
         # card 3: general
-        self._card(398, 114)
+        self._card(398, 148)
         c.create_text(px(44), px(412), anchor="nw", text="通用", fill="#8A93A3",
                       font=(FONT, -px(12)))
         row = self._row(434, h=30)
@@ -681,10 +687,13 @@ class SettingsDialog(tk.Toplevel):
         row = self._row(468, h=30)
         self._left_label(row, "提示音")
         self.t_sound = self._toggle(row, cfg["sound"], ACCENT)
+        row = self._row(502, h=30)
+        self._left_label(row, "窗口置顶")
+        self.t_topmost = self._toggle(row, cfg["topmost"], ACCENT)
 
-        CanvasButton(c, px(24), px(532), px(201), px(40), "取消", self._close,
+        CanvasButton(c, px(24), px(566), px(201), px(40), "取消", self._close,
                      fill=CARD, fg=TEXT, hover="#F7F9FC", border="#DDE3EF", font_px=px(13))
-        CanvasButton(c, px(235), px(532), px(201), px(40), "保存", self._save,
+        CanvasButton(c, px(235), px(566), px(201), px(40), "保存", self._save,
                      fill=ACCENT, fg="#FFFFFF", hover=shade(ACCENT, 0.9),
                      font_px=px(13), bold=True)
 
@@ -769,6 +778,7 @@ class SettingsDialog(tk.Toplevel):
             work["lunch_enabled"] = self.t_lunch.on
             cfg["autostart"] = self.t_autostart.on
             cfg["sound"] = self.t_sound.on
+            cfg["topmost"] = self.t_topmost.on
         except ValueError as exc:
             messagebox.showwarning("设置", str(exc), parent=self)
             return

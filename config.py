@@ -41,6 +41,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     },
     "autostart": True,
     "sound": True,
+    "topmost": False,
 }
 
 
@@ -100,6 +101,7 @@ def normalize(raw: Any) -> dict[str, Any]:
 
     cfg["autostart"] = _bool(raw, "autostart", cfg["autostart"])
     cfg["sound"] = _bool(raw, "sound", cfg["sound"])
+    cfg["topmost"] = _bool(raw, "topmost", cfg["topmost"])
     return cfg
 
 

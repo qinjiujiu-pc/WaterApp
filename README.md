@@ -34,6 +34,7 @@ A lightweight Windows / macOS desktop health reminder app for eye rest, hydratio
   - Windows：写入当前用户注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`（值名 `WaterApp`），关闭时删除该项。
   - macOS：写入 `~/Library/LaunchAgents/com.waterapp.reminder.plist`，关闭时删除该文件。
 - **其他**：单实例（重复启动会提示程序已在运行）；提示音开关（Windows 系统提示音 / macOS 系统 Glass 提示音）；设置自动保存到 `%APPDATA%\WaterApp\config.json`（Windows）或 `~/Library/Application Support/WaterApp/config.json`（macOS）。
+- **窗口置顶**：设置中开启「窗口置顶」后，主窗口始终显示在其他窗口上方（默认关闭，重启后保持）。
 
 ### 获取方式
 
@@ -130,6 +131,7 @@ bash build_mac.sh
 | 午休静默 | 开，12:00 至 13:30 | 开关 + 起止时间；起止不能相同 |
 | 开机自启 | 开 | Windows 写入 / 删除当前用户 Run 注册表项；macOS 写入 / 删除 LaunchAgent plist |
 | 提示音 | 开 | 弹窗时播放系统提示音（Windows 系统声音方案；macOS Glass 提示音，受系统音量影响） |
+| 窗口置顶 | 关 | 打开后主窗口始终置顶显示 |
 
 6. **配置文件**：
    - Windows：`%APPDATA%\WaterApp\config.json`（即 `C:\Users\<用户名>\AppData\Roaming\WaterApp\config.json`）
@@ -151,7 +153,8 @@ bash build_mac.sh
     "lunch_end": "13:30"
   },
   "autostart": true,
-  "sound": true
+  "sound": true,
+  "topmost": false
 }
 ```
 
@@ -216,6 +219,7 @@ bash build_mac.sh                                    # macOS 打包 dist/WaterAp
   - Windows: writes `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (value `WaterApp`); turning it off removes the value.
   - macOS: writes `~/Library/LaunchAgents/com.waterapp.reminder.plist`; turning it off removes the file.
 - **Other**: single instance (a second launch shows an "already running" message), optional sound (Windows system sound / macOS Glass sound), and persistent settings in `%APPDATA%\WaterApp\config.json` (Windows) or `~/Library/Application Support/WaterApp/config.json` (macOS).
+- **Always on top**: enable "窗口置顶" in Settings to keep the main window above all other windows (off by default, persisted across restarts).
 
 ### Download & Run
 
@@ -312,6 +316,7 @@ The result is `dist/WaterApp.app`, plus a zip named `dist/WaterApp-macOS-arm64.z
 | Lunch quiet | on, 12:00–13:30 | toggle + start/end; start must differ from end |
 | Auto-start | on | Windows: adds/removes the per-user Run registry value; macOS: adds/removes the LaunchAgent plist |
 | Sound | on | plays the system sound when a popup appears (Windows sound scheme; macOS Glass sound; respects system volume) |
+| Always on top | off | keeps the main window above other windows |
 
 6. **Config file**:
    - Windows: `%APPDATA%\WaterApp\config.json` (`C:\Users\<you>\AppData\Roaming\WaterApp\config.json`)
@@ -333,7 +338,8 @@ The result is `dist/WaterApp.app`, plus a zip named `dist/WaterApp-macOS-arm64.z
     "lunch_end": "13:30"
   },
   "autostart": true,
-  "sound": true
+  "sound": true,
+  "topmost": false
 }
 ```
 

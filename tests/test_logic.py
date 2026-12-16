@@ -187,6 +187,8 @@ class ConfigTest(unittest.TestCase):
         partial = config.normalize({"eye": {"interval_min": 15}})
         self.assertEqual(partial["eye"]["interval_min"], 15)
         self.assertEqual(partial["water"]["interval_min"], 30)
+        self.assertFalse(partial["topmost"])
+        self.assertTrue(config.normalize({"topmost": True})["topmost"])
 
     def test_corrupt_file_returns_defaults(self):
         with tempfile.TemporaryDirectory() as d:

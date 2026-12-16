@@ -210,6 +210,7 @@ class App:
                     "健康提醒", "无法写入开机自启设置，请检查系统权限。", parent=self.root
                 )
         self.cfg = new_cfg
+        self.window.set_topmost(new_cfg["topmost"])
         try:
             config.save_config(new_cfg)
         except OSError:
