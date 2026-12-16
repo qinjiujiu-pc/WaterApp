@@ -520,10 +520,9 @@ class ReminderPopup(tk.Toplevel):
             fill=style["accent"] if key == "eye" else MUTED, font=(FONT, -px(11)),
         )
 
-        _left, top, right_edge, _bottom = work_area(self.winfo_screenwidth(), self.winfo_screenheight())
-        geo_x = right_edge - W - px(16)
-        # On macOS leave room for the menu bar.
-        geo_y = top + (48 if sys.platform == "darwin" else px(16))
+        left, _top, _right, bottom = work_area(self.winfo_screenwidth(), self.winfo_screenheight())
+        geo_x = left + px(16)
+        geo_y = bottom - H - px(16)
         self.geometry(f"{W + 2}x{H + 2}+{geo_x}+{geo_y}")
         self._start = time.monotonic()
         self.deiconify()

@@ -116,7 +116,7 @@ bash build_mac.sh
 3. **托盘 / 菜单栏**：
    - Windows：在屏幕右下角通知区域找到水滴图标（可能收在「^」里）。左键打开主界面；右键菜单依次为：打开主界面、三项提醒开关（带勾选状态）、暂停 15 / 30 / 60 分钟、恢复提醒、退出。
    - macOS：在屏幕右上角菜单栏找到水滴图标（图标可能被隐藏或菜单栏空间不足时收进刘海/更多区域）；点击图标弹出同样的菜单。暂停时悬停提示显示「健康提醒 · 已暂停」。
-4. **提醒弹窗**：出现在主屏右上角，置顶显示，带进度条和秒数倒计时；同时只显示一个弹窗，倒计时结束自动关闭。各提醒的按钮和自动关闭时间见上方「功能」。macOS 上弹窗位于菜单栏下方。
+4. **提醒弹窗**：出现在主屏左下角，置顶显示，带进度条和秒数倒计时；同时只显示一个弹窗，倒计时结束自动关闭。各提醒的按钮和自动关闭时间见上方「功能」。
 5. **设置**：修改后点「保存」立即生效，点「取消」或关闭窗口不保存。修改某项间隔或开关后，该项倒计时会按新间隔重新开始。
 
 | 设置项 | 默认值 | 可调范围 / 说明 |
@@ -160,7 +160,7 @@ bash build_mac.sh
 ### 常见问题
 
 - **双击没反应 / 没窗口**：程序可能已在托盘或菜单栏中（单实例），或自启已把它静默启动；Windows 查看右下角托盘的 `^`，macOS 查看右上角菜单栏；重复启动会提示「程序已在运行」。
-- **到点没有弹窗**：检查主界面对应卡片开关、是否处于全局暂停或免打扰时段；弹窗固定显示在主屏右上角。
+- **到点没有弹窗**：检查主界面对应卡片开关、是否处于全局暂停或免打扰时段；弹窗固定显示在主屏左下角。
 - **开机自启动没生效**：确认设置中「开机自启」为开并保存一次。Windows 可检查 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 是否存在 `WaterApp`；macOS 可检查 `~/Library/LaunchAgents/com.waterapp.reminder.plist` 是否存在（`plutil -lint` 可校验），系统设置里也检查是否禁止了后台项目。
 - **macOS 提示无法验证开发者 / 已损坏**：见「获取方式」中的右键打开或 `xattr -dr com.apple.quarantine /Applications/WaterApp.app` 说明；程序未公证，需要手动放行一次。
 - **macOS 源码运行报 `No module named '_tkinter'`**：使用 Homebrew 的 `brew install python@3.12 python-tk@3.12`，再用它创建虚拟环境运行（见方式二）。
@@ -206,7 +206,7 @@ bash build_mac.sh                                    # macOS 打包 dist/WaterAp
 
 ### Features
 
-- **Eye rest**: every 20 minutes by default. A popup at the top-right reminds you to look 6 m (20 ft) away for 20 seconds. It has a progress bar and countdown, closes automatically when the countdown ends, and can be dismissed with "Done" (已远眺), "Close" (关闭) or the × button.
+- **Eye rest**: every 20 minutes by default. A popup at the bottom-left reminds you to look 6 m (20 ft) away for 20 seconds. It has a progress bar and countdown, closes automatically when the countdown ends, and can be dismissed with "Done" (已远眺), "Close" (关闭) or the × button.
 - **Hydration**: every 30 minutes by default. Choose "Done" (喝过了), "Snooze 10 min" (稍后 10 分钟), "Close" (关闭) or ×; the popup closes automatically after 60 seconds.
 - **Stretch / stand up**: every 60 minutes by default, reminding you to stand up and move for 2 minutes. Buttons: "Got it" (知道了), "Close" (关闭), ×; closes automatically after 60 seconds.
 - **Global pause**: pause reminders for 15 / 30 / 60 minutes from the main window or the tray / menu bar menu. No reminders fire while paused; remaining time is kept and countdowns continue after resuming. Click "Resume" (恢复) to end a pause early.
@@ -298,7 +298,7 @@ The result is `dist/WaterApp.app`, plus a zip named `dist/WaterApp-macOS-arm64.z
 3. **Tray / menu bar**:
    - Windows: find the droplet icon in the notification area (it may be inside the `^` overflow). Left-click opens the window. The right-click menu contains Open, the three reminder toggles with check marks, Pause 15 / 30 / 60 min, Resume, and Exit.
    - macOS: find the droplet icon in the menu bar at the top right (it may be hidden or pushed into the overflow/notch area when the menu bar is full); clicking it opens the same menu. The tooltip reads "健康提醒 · 已暂停" while paused.
-4. **Reminder popups**: they appear at the top-right of the primary screen, always on top, with a progress bar and a seconds countdown, and close automatically when the countdown ends. Only one popup is shown at a time. See Features above for each reminder's buttons. On macOS popups appear below the menu bar.
+4. **Reminder popups**: they appear at the bottom-left of the primary screen, always on top, with a progress bar and a seconds countdown, and close automatically when the countdown ends. Only one popup is shown at a time. See Features above for each reminder's buttons.
 5. **Settings**: click Save to apply immediately; Cancel or closing the window discards changes. Changing an interval or toggling a reminder restarts that reminder's countdown with the new interval.
 
 | Setting | Default | Range / notes |
@@ -342,7 +342,7 @@ Out-of-range or malformed values fall back to defaults or are clamped to the all
 ### FAQ
 
 - **Nothing seems to happen after launching**: check the notification area on Windows (inside `^`) or the menu bar on macOS — the app may already be running there (single instance), or was started minimized at logon. A second launch shows an "already running" message.
-- **No popup when due**: check the reminder's switch, whether Global Pause is active, and whether the current time falls in the quiet hours. Popups always appear at the top-right of the primary screen.
+- **No popup when due**: check the reminder's switch, whether Global Pause is active, and whether the current time falls in the quiet hours. Popups always appear at the bottom-left of the primary screen.
 - **Auto-start does not work**: make sure Auto-start is on in Settings and click Save once. On Windows, verify `WaterApp` exists under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. On macOS, verify `~/Library/LaunchAgents/com.waterapp.reminder.plist` exists (`plutil -lint` validates it), and check that background items are not disabled in System Settings.
 - **macOS says the developer cannot be verified / app is damaged**: see the right-click Open or `xattr -dr com.apple.quarantine /Applications/WaterApp.app` instructions under Download & Run; the app is not notarized and needs to be allowed once.
 - **macOS source run fails with `No module named '_tkinter'`**: install `brew install python@3.12 python-tk@3.12` and create the virtual environment with that interpreter (see Option 2).
